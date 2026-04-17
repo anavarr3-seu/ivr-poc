@@ -1,65 +1,88 @@
-import Image from "next/image";
+"use client";
+import { useState } from "react";
 
-export default function Home() {
+export default function IVR() {
+  const [step, setStep] = useState(0);
+  const [score, setScore] = useState(0);
+
+  const questions = [
+    { q: "Do you have mold? Press 0 for No, 1 for Yes.", keys: [0, 1] },
+    { q: "Is it residential or commercial? Press 1 for Residential, 2 for Commercial.", keys: [1, 2] },
+    { q: "Distance from 78704? 0-10mi (5), 11-20mi (4), 21-30mi (3), 31-40mi (2), 41+mi (1).", keys: [1, 2, 3, 4, 5] },
+  ];
+
+  const handleInput = (value: number) => {
+    setScore(prev => prev + value);
+    setStep(prev => prev + 1);
+  };
+
+  // Your Logic: 4 or higher gets a person. 3 or lower gets the Google Sheet.
+  const threshold = 4;
+
   return (
-    <div className="flex flex-col flex-1 items-center justify-center bg-zinc-50 font-sans dark:bg-black">
-      <main className="flex flex-1 w-full max-w-3xl flex-col items-center justify-between py-32 px-16 bg-white dark:bg-black sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={100}
-          height={20}
-          priority
-        />
-        <div className="flex flex-col items-center gap-6 text-center sm:items-start sm:text-left">
-          <h1 className="max-w-xs text-3xl font-semibold leading-10 tracking-tight text-black dark:text-zinc-50">
-            To get started, edit the page.tsx file.
-          </h1>
-          <p className="max-w-md text-lg leading-8 text-zinc-600 dark:text-zinc-400">
-            Looking for a starting point or more instructions? Head over to{" "}
-            <a
-              href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Templates
-            </a>{" "}
-            or the{" "}
-            <a
-              href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-              className="font-medium text-zinc-950 dark:text-zinc-50"
-            >
-              Learning
-            </a>{" "}
-            center.
-          </p>
+    <div className="flex flex-col items-center justify-center min-h-screen bg-gray-50 p-4 font-sans text-slate-900">
+      <div className="bg-white p-10 rounded-3xl shadow-2xl w-full max-w-md text-center border border-gray-200">
+        <div className="mb-6">
+          <h1 className="text-2xl font-black uppercase tracking-tight text-blue-600">Lead Qualifier</h1>
+          <div className="h-1 w-20 bg-blue-600 mx-auto mt-2 rounded-full"></div>
         </div>
-        <div className="flex flex-col gap-4 text-base font-medium sm:flex-row">
-          <a
-            className="flex h-12 w-full items-center justify-center gap-2 rounded-full bg-foreground px-5 text-background transition-colors hover:bg-[#383838] dark:hover:bg-[#ccc] md:w-[158px]"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={16}
-              height={16}
-            />
-            Deploy Now
-          </a>
-          <a
-            className="flex h-12 w-full items-center justify-center rounded-full border border-solid border-black/[.08] px-5 transition-colors hover:border-transparent hover:bg-black/[.04] dark:border-white/[.145] dark:hover:bg-[#1a1a1a] md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Documentation
-          </a>
-        </div>
-      </main>
+
+        {step < questions.length ? (
+          <div className="space-y-8">
+            <div className="min-h-[80px] flex items-center justify-center">
+              <p className="text-xl font-semibold leading-snug">"{questions[step].q}"</p>
+            </div>
+            
+            <div className="flex flex-wrap justify-center gap-4">
+              {questions[step].keys.map(num => (
+                <button 
+                  key={num} 
+                  onClick={() => handleInput(num)}
+                  className="bg-slate-900 text-white w-14 h-14 rounded-2xl hover:bg-blue-500 active:scale-95 transition-all font-bold text-xl shadow-lg"
+                >
+                  {num}
+                </button>
+              ))}
+            </div>
+            
+            <div className="text-xs text-slate-400 font-mono">
+              Current Step: {step + 1} / 3
+            </div>
+          </div>
+        ) : (
+          <div className="animate-in zoom-in duration-300">
+            <div className="mb-6">
+              <span className="text-xs font-bold text-slate-400 uppercase tracking-widest">Final Lead Score</span>
+              <div className="text-6xl font-black text-slate-900 mt-1">{score}</div>
+            </div>
+            
+            {score >= threshold ? (
+              <div className="space-y-4">
+                <div className="p-6 bg-green-50 border-2 border-green-200 rounded-2xl">
+                  <p className="font-black text-green-700 text-lg">HIGH VALUE LEAD</p>
+                  <p className="text-green-600 mt-2">Action: **Connecting to a Live Representative...**</p>
+                </div>
+                <p className="text-sm text-slate-500 italic">"Thank you for waiting, an expert will be with you shortly."</p>
+              </div>
+            ) : (
+              <div className="space-y-4">
+                <div className="p-6 bg-blue-50 border-2 border-blue-200 rounded-2xl">
+                  <p className="font-black text-blue-700 text-lg">STANDARD INQUIRY</p>
+                  <p className="text-blue-600 mt-2">Action: **Sending Google Sheet via SMS...**</p>
+                </div>
+                <p className="text-sm text-slate-500 italic">"Please check your phone for a link to our detailed intake form."</p>
+              </div>
+            )}
+
+            <button 
+              onClick={() => {setStep(0); setScore(0);}} 
+              className="mt-10 text-slate-400 hover:text-blue-600 text-sm font-bold uppercase tracking-tighter transition"
+            >
+              Try Different Scenario
+            </button>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
